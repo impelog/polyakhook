@@ -1,0 +1,355 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="ReleaseEx|Win32">
+      <Configuration>ReleaseEx</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Ship|Win32">
+      <Configuration>Ship</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>15.0</VCProjectVersion>
+    <ProjectGuid>{099DE97A-54D6-47DE-A760-7CA4184D45DB}</ProjectGuid>
+    <RootNamespace>supremacy_csgo</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0.26100.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v141</PlatformToolset>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v141</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseEx|Win32'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v142</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Ship|Win32'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v142</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseEx|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Ship|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <LinkIncremental>
+    </LinkIncremental>
+    <OutDir>.\output\release\</OutDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseEx|Win32'">
+    <LinkIncremental />
+    <OutDir>.\output\release\</OutDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Ship|Win32'">
+    <LinkIncremental />
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <OutDir>.\output</OutDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)cheat;$(ProjectDir)cheat\features\aimbot;$(ProjectDir)cheat\features\hvh;$(ProjectDir)cheat\features\movement;$(ProjectDir)cheat\features\visuals;$(ProjectDir)cheat\features\lagcomp;$(ProjectDir)cheat\features\misc;$(ProjectDir)cheat\hooks;$(ProjectDir)cheat\menu;$(ProjectDir)cheat\config;$(ProjectDir)sdk;$(ProjectDir)utils;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>Disabled</Optimization>
+      <SDLCheck>true</SDLCheck>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <MinimalRebuild />
+      <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
+      <BasicRuntimeChecks />
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <CompileAs>CompileAsCpp</CompileAs>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Cpp0xSupport>true</Cpp0xSupport>
+    </ClCompile>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+    <Link>
+      <FullProgramDatabaseFile>true</FullProgramDatabaseFile>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)cheat;$(ProjectDir)cheat\features\aimbot;$(ProjectDir)cheat\features\hvh;$(ProjectDir)cheat\features\movement;$(ProjectDir)cheat\features\visuals;$(ProjectDir)cheat\features\lagcomp;$(ProjectDir)cheat\features\misc;$(ProjectDir)cheat\hooks;$(ProjectDir)cheat\menu;$(ProjectDir)cheat\config;$(ProjectDir)sdk;$(ProjectDir)utils;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
+      <EnableEnhancedInstructionSet>StreamingSIMDExtensions2</EnableEnhancedInstructionSet>
+      <AdditionalOptions>/Zc:threadSafeInit- %(AdditionalOptions)</AdditionalOptions>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <RuntimeTypeInfo>false</RuntimeTypeInfo>
+      <CompileAs>CompileAsCpp</CompileAs>
+      <PreprocessorDefinitions>NDEBUG;SUPREMACY_CSGO_EXPORTS;_WINDOWS;_USRDLL;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <DebugInformationFormat>None</DebugInformationFormat>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <FloatingPointModel>Fast</FloatingPointModel>
+      <StringPooling>true</StringPooling>
+      <Cpp0xSupport>true</Cpp0xSupport>
+    </ClCompile>
+    <Link>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>false</GenerateDebugInformation>
+      <FullProgramDatabaseFile>true</FullProgramDatabaseFile>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseEx|Win32'">
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)cheat;$(ProjectDir)cheat\features\aimbot;$(ProjectDir)cheat\features\hvh;$(ProjectDir)cheat\features\movement;$(ProjectDir)cheat\features\visuals;$(ProjectDir)cheat\features\lagcomp;$(ProjectDir)cheat\features\misc;$(ProjectDir)cheat\hooks;$(ProjectDir)cheat\menu;$(ProjectDir)cheat\config;$(ProjectDir)sdk;$(ProjectDir)utils;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
+      <EnableEnhancedInstructionSet>StreamingSIMDExtensions2</EnableEnhancedInstructionSet>
+      <AdditionalOptions>/Zc:threadSafeInit- %(AdditionalOptions)</AdditionalOptions>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <RuntimeTypeInfo>false</RuntimeTypeInfo>
+      <CompileAs>CompileAsCpp</CompileAs>
+      <PreprocessorDefinitions>NDEBUG;SUPREMACY_CSGO_EXPORTS;_WINDOWS;_USRDLL;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
+      <DebugInformationFormat>None</DebugInformationFormat>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <FloatingPointModel>Fast</FloatingPointModel>
+      <StringPooling>true</StringPooling>
+      <Cpp0xSupport>true</Cpp0xSupport>
+    </ClCompile>
+    <Link>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>false</GenerateDebugInformation>
+      <FullProgramDatabaseFile>true</FullProgramDatabaseFile>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Ship|Win32'">
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)cheat;$(ProjectDir)cheat\features\aimbot;$(ProjectDir)cheat\features\hvh;$(ProjectDir)cheat\features\movement;$(ProjectDir)cheat\features\visuals;$(ProjectDir)cheat\features\lagcomp;$(ProjectDir)cheat\features\misc;$(ProjectDir)cheat\hooks;$(ProjectDir)cheat\menu;$(ProjectDir)cheat\config;$(ProjectDir)sdk;$(ProjectDir)utils;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
+      <EnableEnhancedInstructionSet>StreamingSIMDExtensions2</EnableEnhancedInstructionSet>
+      <AdditionalOptions>/Zc:threadSafeInit- %(AdditionalOptions)</AdditionalOptions>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <RuntimeTypeInfo>
+      </RuntimeTypeInfo>
+      <CompileAs>CompileAsCpp</CompileAs>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;KOLO;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
+      <DebugInformationFormat>None</DebugInformationFormat>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <FloatingPointModel>Fast</FloatingPointModel>
+      <StructMemberAlignment>Default</StructMemberAlignment>
+      <Cpp0xSupport>true</Cpp0xSupport>
+    </ClCompile>
+    <Link>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>false</GenerateDebugInformation>
+      <FullProgramDatabaseFile>false</FullProgramDatabaseFile>
+    </Link>
+  </ItemDefinitionGroup>
+
+
+  <ItemGroup>
+    <ClInclude Include="cheat\client.h" />
+    <ClInclude Include="cheat\config\config.h" />
+    <ClInclude Include="cheat\features\aimbot\aimbot.h" />
+    <ClInclude Include="cheat\features\lagcomp\bonesetup.h" />
+    <ClInclude Include="cheat\features\hvh\hvh.h" />
+    <ClInclude Include="cheat\features\lagcomp\lagcomp.h" />
+    <ClInclude Include="cheat\features\lagcomp\lagrecord.h" />
+    <ClInclude Include="cheat\features\hvh\netdata.h" />
+    <ClInclude Include="cheat\features\hvh\penetration.h" />
+    <ClInclude Include="cheat\features\hvh\resolver.h" />
+    <ClInclude Include="cheat\features\hvh\shots.h" />
+    <ClInclude Include="cheat\menu\callbacks.h" />
+    <ClInclude Include="cheat\features\misc\events.h" />
+    <ClInclude Include="cheat\features\misc\grenades.h" />
+    <ClInclude Include="cheat\features\misc\skins.h" />
+    <ClInclude Include="cheat\features\movement\movement.h" />
+    <ClInclude Include="cheat\features\movement\pred.h" />
+    <ClInclude Include="cheat\features\visuals\chams.h" />
+    <ClInclude Include="cheat\features\visuals\glow.h" />
+    <ClInclude Include="cheat\features\visuals\visuals.h" />
+    <ClInclude Include="cheat\hooks\hooks.h" />
+    <ClInclude Include="cheat\hooks\vmt.h" />
+    <ClInclude Include="cheat\includes.h" />
+    <ClInclude Include="cheat\menu\base64.h" />
+    <ClInclude Include="cheat\menu\button.h" />
+    <ClInclude Include="cheat\menu\checkbox.h" />
+    <ClInclude Include="cheat\menu\colorpicker.h" />
+    <ClInclude Include="cheat\menu\dropdown.h" />
+    <ClInclude Include="cheat\menu\edit.h" />
+    <ClInclude Include="cheat\menu\element.h" />
+    <ClInclude Include="cheat\menu\form.h" />
+    <ClInclude Include="cheat\menu\gui.h" />
+    <ClInclude Include="cheat\menu\json.h" />
+    <ClInclude Include="cheat\menu\keybind.h" />
+    <ClInclude Include="cheat\menu\menu.h" />
+    <ClInclude Include="cheat\menu\multidropdown.h" />
+    <ClInclude Include="cheat\menu\slider.h" />
+    <ClInclude Include="cheat\menu\tab.h" />
+    <ClInclude Include="cheat\menu\notify.h" />
+    <ClInclude Include="cheat\menu\render.h" />
+    <ClInclude Include="sdk\basehandle.h" />
+    <ClInclude Include="sdk\beams.h" />
+    <ClInclude Include="sdk\clientclass.h" />
+    <ClInclude Include="sdk\clientdll.h" />
+    <ClInclude Include="sdk\clientmode.h" />
+    <ClInclude Include="sdk\csgo.h" />
+    <ClInclude Include="sdk\cvar.h" />
+    <ClInclude Include="sdk\datamap.h" />
+    <ClInclude Include="sdk\engineclient.h" />
+    <ClInclude Include="sdk\entity.h" />
+    <ClInclude Include="sdk\entlist.h" />
+    <ClInclude Include="sdk\entoffsets.h" />
+    <ClInclude Include="sdk\game.h" />
+    <ClInclude Include="sdk\gameevents.h" />
+    <ClInclude Include="sdk\gamerules.h" />
+    <ClInclude Include="sdk\globalvars.h" />
+    <ClInclude Include="sdk\hud.h" />
+    <ClInclude Include="sdk\input.h" />
+    <ClInclude Include="sdk\interfaces.h" />
+    <ClInclude Include="sdk\localize.h" />
+    <ClInclude Include="sdk\matchframework.h" />
+    <ClInclude Include="sdk\netvars.h" />
+    <ClInclude Include="sdk\networkstringtable.h" />
+    <ClInclude Include="sdk\prediction.h" />
+    <ClInclude Include="sdk\sdk.h" />
+    <ClInclude Include="sdk\sound.h" />
+    <ClInclude Include="sdk\studio.h" />
+    <ClInclude Include="sdk\studiorender.h" />
+    <ClInclude Include="sdk\surface.h" />
+    <ClInclude Include="sdk\trace.h" />
+    <ClInclude Include="sdk\utlvector.h" />
+    <ClInclude Include="utils\address.h" />
+    <ClInclude Include="utils\angle.h" />
+    <ClInclude Include="utils\cheat_math.h" />
+    <ClInclude Include="utils\color.h" />
+    <ClInclude Include="utils\hash.h" />
+    <ClInclude Include="utils\matrix.h" />
+    <ClInclude Include="utils\memalloc.h" />
+    <ClInclude Include="utils\modules.h" />
+    <ClInclude Include="utils\nt.h" />
+    <ClInclude Include="utils\pattern.h" />
+    <ClInclude Include="utils\pe.h" />
+    <ClInclude Include="utils\stack.h" />
+    <ClInclude Include="utils\syscall.h" />
+    <ClInclude Include="utils\tinyformat.h" />
+    <ClInclude Include="utils\unique_vector.h" />
+    <ClInclude Include="utils\util.h" />
+    <ClInclude Include="utils\vector2.h" />
+    <ClInclude Include="utils\vector3.h" />
+    <ClInclude Include="utils\winapir.h" />
+    <ClInclude Include="utils\x86.h" />
+    <ClInclude Include="utils\xorstr.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="cheat\client.cpp" />
+    <ClCompile Include="cheat\config\config.cpp" />
+    <ClCompile Include="cheat\entry.cpp" />
+    <ClCompile Include="cheat\features\aimbot\aimbot.cpp" />
+    <ClCompile Include="cheat\features\aimbot\knifebot.cpp" />
+    <ClCompile Include="cheat\features\lagcomp\bonesetup.cpp" />
+    <ClCompile Include="cheat\features\hvh\hvh.cpp" />
+    <ClCompile Include="cheat\features\lagcomp\lagcomp.cpp" />
+    <ClCompile Include="cheat\features\hvh\netdata.cpp" />
+    <ClCompile Include="cheat\features\hvh\penetration.cpp" />
+    <ClCompile Include="cheat\features\hvh\resolver.cpp" />
+    <ClCompile Include="cheat\features\hvh\shots.cpp" />
+    <ClCompile Include="cheat\menu\callbacks.cpp" />
+    <ClCompile Include="cheat\features\misc\events.cpp" />
+    <ClCompile Include="cheat\features\misc\grenades.cpp" />
+    <ClCompile Include="cheat\features\misc\skins.cpp" />
+    <ClCompile Include="cheat\features\movement\movement.cpp" />
+    <ClCompile Include="cheat\features\movement\pred.cpp" />
+    <ClCompile Include="cheat\features\visuals\chams.cpp" />
+    <ClCompile Include="cheat\features\visuals\visuals.cpp" />
+    <ClCompile Include="cheat\hooks\clientdll.cpp" />
+    <ClCompile Include="cheat\hooks\clientmode.cpp" />
+    <ClCompile Include="cheat\hooks\clientstate.cpp" />
+    <ClCompile Include="cheat\hooks\cvar.cpp" />
+    <ClCompile Include="cheat\hooks\engine.cpp" />
+    <ClCompile Include="cheat\hooks\hooks.cpp" />
+    <ClCompile Include="cheat\hooks\matchframework.cpp" />
+    <ClCompile Include="cheat\hooks\materialsystem.cpp" />
+    <ClCompile Include="cheat\hooks\modelrender.cpp" />
+    <ClCompile Include="cheat\hooks\netchannel.cpp" />
+    <ClCompile Include="cheat\hooks\panel.cpp" />
+    <ClCompile Include="cheat\hooks\player.cpp" />
+    <ClCompile Include="cheat\hooks\playsound.cpp" />
+    <ClCompile Include="cheat\hooks\prediction.cpp" />
+    <ClCompile Include="cheat\hooks\renderview.cpp" />
+    <ClCompile Include="cheat\hooks\shadowmgr.cpp" />
+    <ClCompile Include="cheat\hooks\surface.cpp" />
+    <ClCompile Include="cheat\hooks\viewrender.cpp" />
+    <ClCompile Include="cheat\hooks\wndproc.cpp" />
+    <ClCompile Include="cheat\menu\button.cpp" />
+    <ClCompile Include="cheat\menu\checkbox.cpp" />
+    <ClCompile Include="cheat\menu\colorpicker.cpp" />
+    <ClCompile Include="cheat\menu\dropdown.cpp" />
+    <ClCompile Include="cheat\menu\edit.cpp" />
+    <ClCompile Include="cheat\menu\form.cpp" />
+    <ClCompile Include="cheat\menu\gui.cpp" />
+    <ClCompile Include="cheat\menu\keybind.cpp" />
+    <ClCompile Include="cheat\menu\multidropdown.cpp" />
+    <ClCompile Include="cheat\menu\slider.cpp" />
+    <ClCompile Include="cheat\menu\render.cpp" />
+    <ClCompile Include="sdk\csgo.cpp" />
+    <ClCompile Include="utils\cheat_math.cpp" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

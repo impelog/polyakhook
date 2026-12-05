@@ -1,0 +1,481 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="cheat">
+      <UniqueIdentifier>{bc65f528-a58c-4a50-aac9-9aaff3278a89}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="cheat\config">
+      <UniqueIdentifier>{cec743ba-3e1a-4b11-ab76-e0a20bef30f9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="cheat\features">
+      <UniqueIdentifier>{cefa17c2-39f9-4c07-8caf-00f3f9c187b9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="cheat\features\aimbot">
+      <UniqueIdentifier>{e082e9df-41b2-4ec7-98fb-1020f2d1c0bc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="cheat\features\hvh">
+      <UniqueIdentifier>{85921cb4-bff2-4254-b93b-3ccfb1431c68}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="cheat\features\lagcomp">
+      <UniqueIdentifier>{b24bd255-45d4-4875-827f-ed83e2fdead2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="cheat\features\misc">
+      <UniqueIdentifier>{cdc2a694-bc90-4a66-b37a-913d8edb2fbb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="cheat\features\movement">
+      <UniqueIdentifier>{a8b8292d-056d-4075-befa-142e587a5b89}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="cheat\features\visuals">
+      <UniqueIdentifier>{6a7f3d33-cba1-476d-a82b-afd0816a1950}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="cheat\hooks">
+      <UniqueIdentifier>{4053b775-2136-4c86-9025-daa4b2c9dfe1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="cheat\menu">
+      <UniqueIdentifier>{95746c02-e002-4565-9a24-c8110ad1d083}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="sdk">
+      <UniqueIdentifier>{1a6f4627-1127-41cc-a469-b0a90d8d5d42}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="utils">
+      <UniqueIdentifier>{f4986ff8-f7c5-4dde-b2d6-6a04b4c23c1c}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="cheat\client.h">
+      <Filter>cheat</Filter>
+    </ClInclude>
+    <ClInclude Include="cheat\config\config.h">
+      <Filter>cheat\config</Filter>
+    </ClInclude>
+    <ClInclude Include="cheat\features\aimbot\aimbot.h">
+      <Filter>cheat\features\aimbot</Filter>
+    </ClInclude>
+    <ClInclude Include="cheat\features\hvh\hvh.h">
+      <Filter>cheat\features\hvh</Filter>
+    </ClInclude>
+    <ClInclude Include="cheat\features\hvh\netdata.h">
+      <Filter>cheat\features\hvh</Filter>
+    </ClInclude>
+    <ClInclude Include="cheat\features\hvh\penetration.h">
+      <Filter>cheat\features\hvh</Filter>
+    </ClInclude>
+    <ClInclude Include="cheat\features\hvh\resolver.h">
+      <Filter>cheat\features\hvh</Filter>
+    </ClInclude>
+    <ClInclude Include="cheat\features\hvh\shots.h">
+      <Filter>cheat\features\hvh</Filter>
+    </ClInclude>
+    <ClInclude Include="cheat\features\lagcomp\bonesetup.h">
+      <Filter>cheat\features\lagcomp</Filter>
+    </ClInclude>
+    <ClInclude Include="cheat\features\lagcomp\lagcomp.h">
+      <Filter>cheat\features\lagcomp</Filter>
+    </ClInclude>
+    <ClInclude Include="cheat\features\lagcomp\lagrecord.h">
+      <Filter>cheat\features\lagcomp</Filter>
+    </ClInclude>
+    <ClInclude Include="cheat\features\misc\events.h">
+      <Filter>cheat\features\misc</Filter>
+    </ClInclude>
+    <ClInclude Include="cheat\features\misc\grenades.h">
+      <Filter>cheat\features\misc</Filter>
+    </ClInclude>
+    <ClInclude Include="cheat\features\misc\skins.h">
+      <Filter>cheat\features\misc</Filter>
+    </ClInclude>
+    <ClInclude Include="cheat\features\movement\movement.h">
+      <Filter>cheat\features\movement</Filter>
+    </ClInclude>
+    <ClInclude Include="cheat\features\movement\pred.h">
+      <Filter>cheat\features\movement</Filter>
+    </ClInclude>
+    <ClInclude Include="cheat\features\visuals\chams.h">
+      <Filter>cheat\features\visuals</Filter>
+    </ClInclude>
+    <ClInclude Include="cheat\features\visuals\glow.h">
+      <Filter>cheat\features\visuals</Filter>
+    </ClInclude>
+    <ClInclude Include="cheat\features\visuals\visuals.h">
+      <Filter>cheat\features\visuals</Filter>
+    </ClInclude>
+    <ClInclude Include="cheat\hooks\hooks.h">
+      <Filter>cheat\hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="cheat\hooks\vmt.h">
+      <Filter>cheat\hooks</Filter>
+    </ClInclude>
+    <ClInclude Include="cheat\includes.h">
+      <Filter>cheat</Filter>
+    </ClInclude>
+    <ClInclude Include="cheat\menu\base64.h">
+      <Filter>cheat\menu</Filter>
+    </ClInclude>
+    <ClInclude Include="cheat\menu\button.h">
+      <Filter>cheat\menu</Filter>
+    </ClInclude>
+    <ClInclude Include="cheat\menu\callbacks.h">
+      <Filter>cheat\menu</Filter>
+    </ClInclude>
+    <ClInclude Include="cheat\menu\checkbox.h">
+      <Filter>cheat\menu</Filter>
+    </ClInclude>
+    <ClInclude Include="cheat\menu\colorpicker.h">
+      <Filter>cheat\menu</Filter>
+    </ClInclude>
+    <ClInclude Include="cheat\menu\dropdown.h">
+      <Filter>cheat\menu</Filter>
+    </ClInclude>
+    <ClInclude Include="cheat\menu\edit.h">
+      <Filter>cheat\menu</Filter>
+    </ClInclude>
+    <ClInclude Include="cheat\menu\element.h">
+      <Filter>cheat\menu</Filter>
+    </ClInclude>
+    <ClInclude Include="cheat\menu\form.h">
+      <Filter>cheat\menu</Filter>
+    </ClInclude>
+    <ClInclude Include="cheat\menu\gui.h">
+      <Filter>cheat\menu</Filter>
+    </ClInclude>
+    <ClInclude Include="cheat\menu\json.h">
+      <Filter>cheat\menu</Filter>
+    </ClInclude>
+    <ClInclude Include="cheat\menu\keybind.h">
+      <Filter>cheat\menu</Filter>
+    </ClInclude>
+    <ClInclude Include="cheat\menu\menu.h">
+      <Filter>cheat\menu</Filter>
+    </ClInclude>
+    <ClInclude Include="cheat\menu\multidropdown.h">
+      <Filter>cheat\menu</Filter>
+    </ClInclude>
+    <ClInclude Include="cheat\menu\notify.h">
+      <Filter>cheat\menu</Filter>
+    </ClInclude>
+    <ClInclude Include="cheat\menu\render.h">
+      <Filter>cheat\menu</Filter>
+    </ClInclude>
+    <ClInclude Include="cheat\menu\slider.h">
+      <Filter>cheat\menu</Filter>
+    </ClInclude>
+    <ClInclude Include="cheat\menu\tab.h">
+      <Filter>cheat\menu</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\basehandle.h">
+      <Filter>sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\beams.h">
+      <Filter>sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\clientclass.h">
+      <Filter>sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\clientdll.h">
+      <Filter>sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\clientmode.h">
+      <Filter>sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\csgo.h">
+      <Filter>sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\cvar.h">
+      <Filter>sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\datamap.h">
+      <Filter>sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\engineclient.h">
+      <Filter>sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\entity.h">
+      <Filter>sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\entlist.h">
+      <Filter>sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\entoffsets.h">
+      <Filter>sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\game.h">
+      <Filter>sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\gameevents.h">
+      <Filter>sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\gamerules.h">
+      <Filter>sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\globalvars.h">
+      <Filter>sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\hud.h">
+      <Filter>sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\input.h">
+      <Filter>sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\interfaces.h">
+      <Filter>sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\localize.h">
+      <Filter>sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\matchframework.h">
+      <Filter>sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\netvars.h">
+      <Filter>sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\networkstringtable.h">
+      <Filter>sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\prediction.h">
+      <Filter>sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\sdk.h">
+      <Filter>sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\sound.h">
+      <Filter>sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\studio.h">
+      <Filter>sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\studiorender.h">
+      <Filter>sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\surface.h">
+      <Filter>sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\trace.h">
+      <Filter>sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="sdk\utlvector.h">
+      <Filter>sdk</Filter>
+    </ClInclude>
+    <ClInclude Include="utils\address.h">
+      <Filter>utils</Filter>
+    </ClInclude>
+    <ClInclude Include="utils\angle.h">
+      <Filter>utils</Filter>
+    </ClInclude>
+    <ClInclude Include="utils\cheat_math.h">
+      <Filter>utils</Filter>
+    </ClInclude>
+    <ClInclude Include="utils\color.h">
+      <Filter>utils</Filter>
+    </ClInclude>
+    <ClInclude Include="utils\hash.h">
+      <Filter>utils</Filter>
+    </ClInclude>
+    <ClInclude Include="utils\matrix.h">
+      <Filter>utils</Filter>
+    </ClInclude>
+    <ClInclude Include="utils\memalloc.h">
+      <Filter>utils</Filter>
+    </ClInclude>
+    <ClInclude Include="utils\modules.h">
+      <Filter>utils</Filter>
+    </ClInclude>
+    <ClInclude Include="utils\nt.h">
+      <Filter>utils</Filter>
+    </ClInclude>
+    <ClInclude Include="utils\pattern.h">
+      <Filter>utils</Filter>
+    </ClInclude>
+    <ClInclude Include="utils\pe.h">
+      <Filter>utils</Filter>
+    </ClInclude>
+    <ClInclude Include="utils\stack.h">
+      <Filter>utils</Filter>
+    </ClInclude>
+    <ClInclude Include="utils\syscall.h">
+      <Filter>utils</Filter>
+    </ClInclude>
+    <ClInclude Include="utils\tinyformat.h">
+      <Filter>utils</Filter>
+    </ClInclude>
+    <ClInclude Include="utils\unique_vector.h">
+      <Filter>utils</Filter>
+    </ClInclude>
+    <ClInclude Include="utils\util.h">
+      <Filter>utils</Filter>
+    </ClInclude>
+    <ClInclude Include="utils\vector2.h">
+      <Filter>utils</Filter>
+    </ClInclude>
+    <ClInclude Include="utils\vector3.h">
+      <Filter>utils</Filter>
+    </ClInclude>
+    <ClInclude Include="utils\winapir.h">
+      <Filter>utils</Filter>
+    </ClInclude>
+    <ClInclude Include="utils\x86.h">
+      <Filter>utils</Filter>
+    </ClInclude>
+    <ClInclude Include="utils\xorstr.h">
+      <Filter>utils</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="cheat\client.cpp">
+      <Filter>cheat</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\config\config.cpp">
+      <Filter>cheat\config</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\entry.cpp">
+      <Filter>cheat</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\features\aimbot\aimbot.cpp">
+      <Filter>cheat\features\aimbot</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\features\aimbot\knifebot.cpp">
+      <Filter>cheat\features\aimbot</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\features\hvh\hvh.cpp">
+      <Filter>cheat\features\hvh</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\features\hvh\netdata.cpp">
+      <Filter>cheat\features\hvh</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\features\hvh\penetration.cpp">
+      <Filter>cheat\features\hvh</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\features\hvh\resolver.cpp">
+      <Filter>cheat\features\hvh</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\features\hvh\shots.cpp">
+      <Filter>cheat\features\hvh</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\features\lagcomp\bonesetup.cpp">
+      <Filter>cheat\features\lagcomp</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\features\lagcomp\lagcomp.cpp">
+      <Filter>cheat\features\lagcomp</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\features\misc\events.cpp">
+      <Filter>cheat\features\misc</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\features\misc\grenades.cpp">
+      <Filter>cheat\features\misc</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\features\misc\skins.cpp">
+      <Filter>cheat\features\misc</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\features\movement\movement.cpp">
+      <Filter>cheat\features\movement</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\features\movement\pred.cpp">
+      <Filter>cheat\features\movement</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\features\visuals\chams.cpp">
+      <Filter>cheat\features\visuals</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\features\visuals\visuals.cpp">
+      <Filter>cheat\features\visuals</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\hooks\clientdll.cpp">
+      <Filter>cheat\hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\hooks\clientmode.cpp">
+      <Filter>cheat\hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\hooks\clientstate.cpp">
+      <Filter>cheat\hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\hooks\cvar.cpp">
+      <Filter>cheat\hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\hooks\engine.cpp">
+      <Filter>cheat\hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\hooks\hooks.cpp">
+      <Filter>cheat\hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\hooks\matchframework.cpp">
+      <Filter>cheat\hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\hooks\materialsystem.cpp">
+      <Filter>cheat\hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\hooks\modelrender.cpp">
+      <Filter>cheat\hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\hooks\netchannel.cpp">
+      <Filter>cheat\hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\hooks\panel.cpp">
+      <Filter>cheat\hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\hooks\player.cpp">
+      <Filter>cheat\hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\hooks\playsound.cpp">
+      <Filter>cheat\hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\hooks\prediction.cpp">
+      <Filter>cheat\hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\hooks\renderview.cpp">
+      <Filter>cheat\hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\hooks\shadowmgr.cpp">
+      <Filter>cheat\hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\hooks\surface.cpp">
+      <Filter>cheat\hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\hooks\viewrender.cpp">
+      <Filter>cheat\hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\hooks\wndproc.cpp">
+      <Filter>cheat\hooks</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\menu\button.cpp">
+      <Filter>cheat\menu</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\menu\callbacks.cpp">
+      <Filter>cheat\menu</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\menu\checkbox.cpp">
+      <Filter>cheat\menu</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\menu\colorpicker.cpp">
+      <Filter>cheat\menu</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\menu\dropdown.cpp">
+      <Filter>cheat\menu</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\menu\edit.cpp">
+      <Filter>cheat\menu</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\menu\form.cpp">
+      <Filter>cheat\menu</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\menu\gui.cpp">
+      <Filter>cheat\menu</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\menu\keybind.cpp">
+      <Filter>cheat\menu</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\menu\multidropdown.cpp">
+      <Filter>cheat\menu</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\menu\render.cpp">
+      <Filter>cheat\menu</Filter>
+    </ClCompile>
+    <ClCompile Include="cheat\menu\slider.cpp">
+      <Filter>cheat\menu</Filter>
+    </ClCompile>
+    <ClCompile Include="sdk\csgo.cpp">
+      <Filter>sdk</Filter>
+    </ClCompile>
+    <ClCompile Include="utils\cheat_math.cpp">
+      <Filter>utils</Filter>
+    </ClCompile>
+  </ItemGroup>
+</Project>
+
