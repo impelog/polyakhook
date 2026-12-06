@@ -134,8 +134,8 @@ void Shots::OnImpact( IGameEvent *evt ) {
 	if ( !data )
 		return;
 
-	// this record was deleted already.
-	if ( !shot->m_record->m_bones )
+	// A later rebuild can invalidate the record's bones.
+	if ( !shot->m_record || !shot->m_record->m_setup )
 		return;
 
 	// we are going to alter this player.

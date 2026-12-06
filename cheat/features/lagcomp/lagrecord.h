@@ -114,6 +114,8 @@ public:
 		m_setup = false;
 	}
 
+	bool setup_bones( BoneArray* out = nullptr );
+
 	// function: allocates memory for SetupBones and stores relevant data.
 	void store( Player* player ) {
 
@@ -181,6 +183,9 @@ public:
 
 	// function: checks if LagRecord obj is hittable if we were to fire at it now.
 	bool valid( ) {
+		if( !m_setup )
+			return false;
+
 		// use prediction curtime for this.
 		float curtime = game::TICKS_TO_TIME( g_cl.m_local->m_nTickBase( ) );
 

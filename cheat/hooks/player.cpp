@@ -1,5 +1,47 @@
 #include "includes.h"
 
+bool __fastcall setup_bones::hook(void* ecx, void* edx, BoneArray* bone_to_world_out, int max_bones, int bone_mask, float curtime) {
+	Player* player = reinterpret_cast<Player*>(reinterpret_cast<uintptr_t>(ecx) - 0x4);
+	if (!player || !player->IsPlayer() || !player->alive())
+		return original(ecx, edx, bone_to_world_out, max_bones, bone_mask, curtime);
+
+	if (allow) {
+		player->InvalidateBoneCache();
+		const bool& ret = original(ecx, edx, bone_to_world_out, max_bones, bone_mask, curtime);
+
+		return ret;
+	}
+
+	if (bone_to_world_out && max_bones > 0 && max_bones <= 128)
+		player->GetBones(bone_to_world_out);
+
+	return true;
+}
+
+void __fastcall interpolate_server_entities::hook( ) {
+	original( );
+
+	for( int i{ 1 }; i <= g_csgo.m_globals->m_max_clients; ++i ) {
+		Player* player = g_csgo.m_entlist->GetClientEntity< Player* >( i );
+		if( !player || !player->alive( ) || player->dormant( ) )
+			continue;
+
+		CBoneCache& cache = player->m_BoneCache( );
+		if( !cache.m_pCachedBones || cache.m_CachedBoneCount <= 0 || cache.m_CachedBoneCount > 128 )
+			continue;
+
+		const int backup_effects = player->m_fEffects( );
+		const bool backup_allow = setup_bones::allow;
+		if( !player->m_bIsLocalPlayer( ) )
+			player->AddEffect( EF_NOINTERP );
+
+		setup_bones::allow = true;
+		player->SetupBones( cache.m_pCachedBones, cache.m_CachedBoneCount, BONE_USED_BY_ANYTHING, g_csgo.m_globals->m_curtime );
+		setup_bones::allow = backup_allow;
+		player->m_fEffects( ) = backup_effects;
+	}
+}
+
 void Hooks::DoExtraBoneProcessing( int a2, int a3, int a4, int a5, int a6, int a7 ) {
 
 	// server does not call this.

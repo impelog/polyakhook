@@ -260,7 +260,7 @@ void AimPlayer::OnNetUpdate( Player *player ) {
 		UpdateAnimations( current );
 
 		// create bone matrix for this record.
-		g_bones.setup( m_player, nullptr, current );
+		current->setup_bones( );
 	}
 
 	// no need to store insane amt of data.

@@ -1,13 +1,8 @@
 #pragma once
 
 class Bones {
-
 public:
-	bool m_running;
-
-public:
-	bool setup( Player* player, BoneArray* out, LagRecord* record );
-	bool BuildBones( Player* target, int mask, BoneArray* out, LagRecord* record );
+	bool Setup( Player* target, const int& mask, const float& curtime, BoneArray* out );
 };
 
 extern Bones g_bones;

@@ -2,6 +2,64 @@
 
 LagCompensation g_lagcomp{};;
 
+bool LagRecord::setup_bones( BoneArray* out ) {
+	if( !m_setup ) {
+		Player* player = m_player;
+		if( !player || !player->m_AnimOverlay( ) || !player->m_PlayerAnimState( ) )
+			return false;
+
+		CStudioHdr* hdr = player->GetModelPtr( );
+		if( !hdr || !hdr->m_studio_hdr )
+			return false;
+
+		constexpr int max_bones = _countof( m_bones );
+		const int bone_count = hdr->m_studio_hdr->m_num_bones;
+		const int* bone_parents = hdr->m_bone_parent.Base( );
+		if( bone_count <= 0 || bone_count > max_bones || !bone_parents || hdr->m_bone_parent.Count( ) < bone_count )
+			return false;
+
+		for( int i = 0; i < bone_count; ++i ) {
+			if( bone_parents[ i ] < -1 || bone_parents[ i ] >= i )
+				return false;
+		}
+
+		const vec3_t backup_origin = player->GetAbsOrigin( );
+		const ang_t backup_angles = player->GetAbsAngles( );
+		const int backup_effects = player->m_fEffects( );
+		const int backup_eflags = player->m_iEFlags( );
+		const bool backup_allow = ::setup_bones::allow;
+		float backup_poses[ _countof( m_poses ) ];
+		C_AnimationLayer backup_layers[ _countof( m_layers ) ];
+		player->GetPoseParameters( backup_poses );
+		player->GetAnimLayers( backup_layers );
+
+		player->AddEffect( EF_NOINTERP );
+		player->SetAbsOrigin( m_pred_origin );
+		player->SetAbsAngles( m_abs_ang );
+		player->SetPoseParameters( m_poses );
+		player->SetAnimLayers( m_layers );
+		m_setup = g_bones.Setup( player, BONE_USED_BY_ANYTHING, m_pred_time, m_bones );
+
+		::setup_bones::allow = backup_allow;
+		player->SetAbsOrigin( backup_origin );
+		player->SetAbsAngles( backup_angles );
+		player->SetPoseParameters( backup_poses );
+		player->SetAnimLayers( backup_layers );
+		player->m_fEffects( ) = backup_effects;
+		player->m_iEFlags( ) = backup_eflags;
+
+		if( !m_setup )
+			return false;
+
+		std::memset( m_bones + bone_count, 0, sizeof( BoneArray ) * ( max_bones - bone_count ) );
+	}
+
+	if( out && out != m_bones )
+		std::memcpy( out, m_bones, sizeof( m_bones ) );
+
+	return true;
+}
+
 bool LagCompensation::StartPrediction( AimPlayer* data ) {
 	// we have no data to work with.
 	// this should never happen if we call this
@@ -27,6 +85,8 @@ bool LagCompensation::StartPrediction( AimPlayer* data ) {
 
 	// get first record.
 	LagRecord* record = data->m_records[ 0 ].get( );
+	if( !record->m_setup )
+		return false;
 
 	// reset all prediction related variables.
 	// this has been a recurring problem in all my hacks lmfao.
@@ -244,9 +304,7 @@ bool LagCompensation::StartPrediction( AimPlayer* data ) {
 	record->invalidate( );
 
 	// re-setup bones for this record.
-	g_bones.setup( data->m_player, nullptr, record );
-
-	return true;
+	return record->setup_bones( );
 }
 
 void LagCompensation::PlayerMove( LagRecord* record ) {

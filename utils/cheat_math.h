@@ -1,5 +1,7 @@
 #pragma once
 
+class quaternion_t;
+
 namespace math {
     // pi constants.
     constexpr float pi   = 3.1415926535897932384f; // pi
@@ -21,6 +23,8 @@ namespace math {
     }
 
     void AngleMatrix( const ang_t& ang, const vec3_t& pos, matrix3x4_t& out );
+    matrix3x4_t QuaternionMatrix( const quaternion_t& q );
+    matrix3x4_t QuaternionMatrix( const quaternion_t& q, const vec3_t& pos );
 
     // normalizes an angle.
     void NormalizeAngle( float &angle );

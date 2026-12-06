@@ -1,7 +1,30 @@
 #include "includes.h"
+#include "minhook/minhook.h"
 
 Hooks                g_hooks{ };;
 CustomEntityListener g_custom_entity_listener{ };;
+
+namespace {
+	bool __fastcall SetupBonesDispatch( void* renderable, void* edx, BoneArray* out, int max_bones, int mask, float time ) {
+		if( !renderable )
+			return setup_bones::original( renderable, edx, out, max_bones, mask, time );
+
+		Player* player = reinterpret_cast< Player* >( reinterpret_cast< uintptr_t >( renderable ) - 0x4 );
+		if( !setup_bones::allow && player->IsPlayer( ) && player->alive( ) ) {
+			CBoneCache& cache = player->m_BoneCache( );
+			const int bone_count = cache.m_CachedBoneCount;
+			const bool fits = !out || ( bone_count <= max_bones && max_bones <= 128 );
+			if( player->dormant( ) || !cache.m_pCachedBones || bone_count <= 0 || bone_count > 128 ||
+				!fits || !( player->m_flLastBoneSetupTime( ) > -FLT_MAX ) )
+				return setup_bones::original( renderable, edx, out, max_bones, mask, time );
+
+			if( out == cache.m_pCachedBones )
+				return true;
+		}
+
+		return setup_bones::hook( renderable, edx, out, max_bones, mask, time );
+	}
+}
 
 void Force_proxy( CRecvProxyData *data, Address ptr, Address out ) {
 	// convert to ragdoll.
@@ -109,4 +132,32 @@ void Hooks::init( ) {
 
 	// set netvar proxies.
 	g_netvars.SetProxy( HASH( "DT_CSRagdoll" ), HASH( "m_vecForce" ), Force_proxy, m_Force_original );
+
+	void* setup_target = pattern::find( g_csgo.m_client_dll, XOR( "55 8B EC 83 E4 F0 B8 ? ? ? ? E8 ? ? ? ? 56 57 8B F9" ) ).as< void* >( );
+	void* interpolate_target = pattern::find( g_csgo.m_client_dll, XOR( "55 8B EC 83 EC 1C 8B 0D ? ? ? ? 53" ) ).as< void* >( );
+	if( !setup_target || !interpolate_target || setup_target == interpolate_target )
+		return;
+
+	const MH_STATUS status = MH_Initialize( );
+	if( status != MH_OK && status != MH_ERROR_ALREADY_INITIALIZED )
+		return;
+
+	const bool setup_created = MH_CreateHook( setup_target, reinterpret_cast< void* >( &SetupBonesDispatch ),
+		reinterpret_cast< void** >( &setup_bones::original ) ) == MH_OK;
+	const bool interpolate_created = setup_created && MH_CreateHook( interpolate_target,
+		reinterpret_cast< void* >( &interpolate_server_entities::hook ),
+		reinterpret_cast< void** >( &interpolate_server_entities::original ) ) == MH_OK;
+
+	if( interpolate_created && MH_QueueEnableHook( setup_target ) == MH_OK &&
+		MH_QueueEnableHook( interpolate_target ) == MH_OK && MH_ApplyQueued( ) == MH_OK )
+		return;
+
+	if( interpolate_created )
+		MH_RemoveHook( interpolate_target );
+
+	if( setup_created )
+		MH_RemoveHook( setup_target );
+
+	if( status == MH_OK )
+		MH_Uninitialize( );
 }

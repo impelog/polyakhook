@@ -152,6 +152,7 @@ public:
 	size_t AnimOverlay;
 	size_t SpawnTime;
 	size_t MostRecentModelBoneCounter;
+	size_t MostRecentBoneSetupRequest;
 	size_t LastBoneSetupTime;
 	size_t IsLocalPlayer;
 	size_t PlayerAnimState;

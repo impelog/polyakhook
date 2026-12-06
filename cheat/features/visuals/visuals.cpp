@@ -1473,7 +1473,7 @@ void Visuals::DebugAimbotPoints( Player* player ) {
 
 	// get bone matrix.
 	BoneArray matrix[ 128 ];
-	if( !g_bones.setup( player, matrix, front ) )
+	if( !front->setup_bones( matrix ) )
 		return;
 
 	data->SetupHitboxes( front, false );

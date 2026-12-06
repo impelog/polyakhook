@@ -105,6 +105,10 @@ enum InvalidatePhysicsBits_t : int {
 	ANIMATION_CHANGED = 0x8,
 };
 
+enum EntityFlags_t : int {
+	EFL_SETTING_UP_BONES = (1 << 3),
+};
+
 enum DataUpdateType_t : int {
 	DATA_UPDATE_CREATED = 0,
 	DATA_UPDATE_DATATABLE_CHANGED,
@@ -362,6 +366,11 @@ public:
 		return util::get_method< const vec3_t &(__thiscall *)(void *) >(this, 10)(this);
 	}
 
+	__forceinline const vec3_t &m_vecAbsOrigin() {
+		static const size_t offset = g_netvars.get(HASH("C_BaseEntity"), HASH("m_vecAbsOrigin"));
+		return offset ? get< vec3_t >(offset) : GetAbsOrigin();
+	}
+
 	__forceinline const ang_t &GetAbsAngles() {
 		return util::get_method< const ang_t &(__thiscall *)(void *) >(this, 11)(this);
 	}
@@ -468,9 +477,19 @@ public:
 		float				loop;	// looping range, 0 for no looping, 360 for rotations, etc.
 	};
 
-	studiohdr_t *m_pStudioHdr;
-	void *m_pVModel;
+	studiohdr_t *m_studio_hdr;
+	void *m_virtual_model;
+	void *m_soft_body;
+	mutable CUtlVector< const studiohdr_t * > m_studio_hdr_cache;
+	mutable int m_frame_unlock_counter;
+	int *m_frame_unlock_counter_mutex;
+	PAD(0x8);
+	CUtlVector< int > m_bone_flags;
+	CUtlVector< int > m_bone_parent;
+	void *m_activity_to_sequence;
 };
+
+static_assert(offsetof(CStudioHdr, m_bone_parent) == 0x44, "Unexpected Win32 CStudioHdr layout");
 
 class C_AnimationLayer {
 public:
@@ -614,6 +633,10 @@ public:
 	__forceinline ulong_t &m_iMostRecentModelBoneCounter() {
 		// .text:101AC9A9 000    89 81 80 26 00 00    mov[ ecx + 2680h ], eax
 		return get< ulong_t >(g_csgo.MostRecentModelBoneCounter);
+	}
+
+	__forceinline ulong_t &m_iMostRecentBoneSetupRequest() {
+		return get< ulong_t >(g_csgo.MostRecentBoneSetupRequest);
 	}
 
 	__forceinline float &m_flLastBoneSetupTime() {
@@ -870,6 +893,14 @@ public:
 		return util::get_method< void(__thiscall *)(decltype(this)) >(this, UPDATECOLLISIONBOUNDS)(this);
 	}
 
+	__forceinline void GetBones( BoneArray* bones ) {
+		CBoneCache& cache = m_BoneCache( );
+		if ( !cache.m_pCachedBones )
+			return;
+
+		std::memcpy( bones, cache.m_pCachedBones, sizeof( BoneArray ) * cache.m_CachedBoneCount );
+	}
+
 	// misc funcs.
 	__forceinline CStudioHdr *GetModelPtr() {
 		using LockStudioHdr_t = void(__thiscall *)(decltype(this));
@@ -925,15 +956,9 @@ public:
 	}
 
 	__forceinline void InvalidateBoneCache() {
-		CBoneAccessor *accessor = &m_BoneAccessor();
-		if (!accessor)
-			return;
-
-		accessor->m_WritableBones = 0;
-		accessor->m_ReadableBones = 0;
-
-		m_iMostRecentModelBoneCounter() = 0;
-		m_flLastBoneSetupTime() = std::numeric_limits< float >::lowest();
+		m_iMostRecentModelBoneCounter() = 0xFFFFFFFF;
+		m_iMostRecentBoneSetupRequest() = -1;
+		m_flLastBoneSetupTime() = -FLT_MAX;
 	}
 
 	__forceinline bool alive() {

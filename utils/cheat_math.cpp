@@ -5,6 +5,40 @@ void math::AngleMatrix( const ang_t& ang, const vec3_t& pos, matrix3x4_t& out ) 
     out.SetOrigin( pos );
 }
 
+matrix3x4_t math::QuaternionMatrix( const quaternion_t& q )
+{
+	matrix3x4_t result{ };
+
+	result[ 0 ][ 0 ] = 1.0 - 2.0 * q.y * q.y - 2.0 * q.z * q.z;
+	result[ 1 ][ 0 ] = 2.0 * q.x * q.y + 2.0 * q.w * q.z;
+	result[ 2 ][ 0 ] = 2.0 * q.x * q.z - 2.0 * q.w * q.y;
+
+	result[ 0 ][ 1 ] = 2.0f * q.x * q.y - 2.0f * q.w * q.z;
+	result[ 1 ][ 1 ] = 1.0f - 2.0f * q.x * q.x - 2.0f * q.z * q.z;
+	result[ 2 ][ 1 ] = 2.0f * q.y * q.z + 2.0f * q.w * q.x;
+
+	result[ 0 ][ 2 ] = 2.0f * q.x * q.z + 2.0f * q.w * q.y;
+	result[ 1 ][ 2 ] = 2.0f * q.y * q.z - 2.0f * q.w * q.x;
+	result[ 2 ][ 2 ] = 1.0f - 2.0f * q.x * q.x - 2.0f * q.y * q.y;
+
+	result[ 0 ][ 3 ] = 0.0f;
+	result[ 1 ][ 3 ] = 0.0f;
+	result[ 2 ][ 3 ] = 0.0f;
+	return result;
+}
+
+matrix3x4_t math::QuaternionMatrix( const quaternion_t& q, const vec3_t& pos )
+{
+	matrix3x4_t result{ };
+
+	result = QuaternionMatrix( q );
+
+	result[ 0 ][ 3 ] = pos.x;
+	result[ 1 ][ 3 ] = pos.y;
+	result[ 2 ][ 3 ] = pos.z;
+	return result;
+}
+
 void math::NormalizeAngle( float &angle ) {
     float rot;
 

@@ -165,6 +165,7 @@ bool CSGO::init( ) {
     CTraceFilterSkipTwoEntities_vmt = pattern::find( m_client_dll, XOR( "E8 ? ? ? ? F3 0F 10 84 24 ? ? ? ? 8D 84 24 ? ? ? ? F3 0F 58 44 24" ) ).rel32( 1 ).add( 0x59 ).to( );
 	LastBoneSetupTime               = InvalidateBoneCache.add( 0x11 ).to< size_t >( );
 	MostRecentModelBoneCounter      = InvalidateBoneCache.add( 0x1B ).to< size_t >( );
+	MostRecentBoneSetupRequest      = MostRecentModelBoneCounter + 0x4;
 
 	// exported functions.
 	RandomSeed  = PE::GetExport( m_vstdlib_dll, HASH( "RandomSeed" ) ).as< RandomSeed_t >( );

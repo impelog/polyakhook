@@ -12,6 +12,9 @@ bool Hooks::IsConnected( ) {
 }
 
 bool Hooks::IsHLTV( ) {
+	if( setup_bones::allow )
+		return true;
+
 	Stack stack;
 
 	static Address SetupVelocity{ pattern::find( g_csgo.m_client_dll, XOR( "84 C0 75 38 8B 0D ? ? ? ? 8B 01 8B 80" ) ) };

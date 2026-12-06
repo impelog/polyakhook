@@ -3,6 +3,10 @@
 template< class T, class I = int >
 class CUtlMemory {
 public:
+	__forceinline T* Base( ) {
+		return m_pMemory;
+	}
+
 	__forceinline T& operator[ ]( I i ) {
 		return m_pMemory[ i ];
 	}

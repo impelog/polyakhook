@@ -1,5 +1,19 @@
 #pragma once
 
+namespace setup_bones {
+	inline bool allow = false;
+
+	bool __fastcall hook(void* ecx, void* edx, BoneArray* bone_to_world_out, int max_bones, int bone_mask, float curtime);
+	using fn = bool(__fastcall*)(void*, void*, BoneArray*, int, int, float);
+	inline fn original = nullptr;
+}
+
+namespace interpolate_server_entities {
+	void __fastcall hook();
+	using fn = void(__fastcall*)();
+	inline fn original = nullptr;
+}
+
 class Hooks {
 public:
 	void init( );
