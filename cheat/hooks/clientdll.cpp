@@ -23,6 +23,7 @@ void Hooks::LevelInitPostEntity( ) {
 
 void Hooks::LevelShutdown( ) {
 	g_aimbot.reset( );
+	g_shots.reset( );
 
 	g_cl.m_local       = nullptr;
 	g_cl.m_weapon      = nullptr;

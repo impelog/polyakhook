@@ -2,26 +2,55 @@
 
 Shots g_shots{ };
 
-void Shots::OnShotFire( Player *target, float damage, int bullets, LagRecord *record ) {
+ShotSnapshot::ShotSnapshot( const LagRecord& record, int bone_count )
+	: m_mode{ record.m_mode }, m_eye_yaw{ record.m_eye_angles.y } {
+	m_state.m_bone_count = bone_count;
+	std::memcpy( m_state.m_bones, record.m_bones, sizeof( BoneArray ) * bone_count );
+	m_state.m_origin = m_state.m_abs_origin = record.m_pred_origin;
+	m_state.m_mins = record.m_mins;
+	m_state.m_maxs = record.m_maxs;
+	m_state.m_abs_ang = record.m_abs_ang;
+}
 
-	AimPlayer *data = &g_aimbot.m_players[ target->index( ) - 1 ];
-	if ( !data )
+void Shots::reset( ) {
+	m_hits.clear( );
+	m_impacts.clear( );
+	m_shots.clear( );
+	m_vis_impacts.clear( );
+}
+
+void Shots::OnShotFire( Player *target, float damage, int bullets, const LagRecord *record ) {
+	if ( !target || !g_cl.m_local )
+		return;
+
+	const int index = target->index( );
+	if ( index < 1 || index > static_cast< int >( g_aimbot.m_players.size( ) ) )
+		return;
+
+	player_info_t info;
+	if ( !g_csgo.m_engine->GetPlayerInfo( index, &info ) )
 		return;
 
 	// setup new shot data.
 	ShotRecord shot;
-	shot.m_target = target;
-	shot.m_record = record;
+	shot.m_target_user_id = info.m_user_id;
+	shot.m_target_spawn_time = target->m_flSpawnTime( );
+	if ( record && record->m_setup && record->m_player == target ) {
+		constexpr int max_bones = _countof( record->m_bones );
+		const int bone_count = target->m_BoneCache( ).m_CachedBoneCount;
+		if ( bone_count > 0 && bone_count <= max_bones )
+			shot.m_snapshot = std::make_shared< ShotSnapshot >( *record, bone_count );
+	}
 	shot.m_time = game::TICKS_TO_TIME( g_cl.m_local->m_nTickBase( ) );
 	shot.m_lat = g_cl.m_latency;
 	shot.m_damage = damage;
 	shot.m_pos = g_cl.m_local->GetShootPosition( );
 
 	// increment total shots on this player.
-	++data->m_shots;
+	++g_aimbot.m_players[ index - 1 ].m_shots;
 	
 	// add to tracks.
-	m_shots.push_front( shot );
+	m_shots.push_front( std::move( shot ) );
 	
 	// no need to keep an insane amount of shots.
 	while ( m_shots.size( ) > 128 )
@@ -104,39 +133,35 @@ void Shots::OnImpact( IGameEvent *evt ) {
 
 	// create new impact instance that we can match with a player hurt.
 	ImpactRecord impact;
-	impact.m_shot = shot;
+	impact.m_shot = *shot;
 	impact.m_tick = g_cl.m_local->m_nTickBase( );
 	impact.m_pos = pos;
 
-	//g_cl.print( "imp %x time: %f lat: %f dmg: %f\n", shot->m_record, shot->m_time, shot->m_lat, shot->m_damage );
-
 	// add to track.
-	m_impacts.push_front( impact );
+	m_impacts.push_front( std::move( impact ) );
 
 	// no need to keep an insane amount of impacts.
 	while ( m_impacts.size( ) > 128 )
 		m_impacts.pop_back( );
 
 	// nospread mode.
-	if ( g_menu.main.config.mode.get( ) == 1 )
+	const ShotSnapshot *snapshot = shot->m_snapshot.get( );
+	if ( g_menu.main.config.mode.get( ) == 1 || !snapshot )
 		return;
 
-	// not in nospread mode, see if the shot missed due to spread.
-	Player *target = shot->m_target;
-	if ( !target )
+	const int index = g_csgo.m_engine->GetPlayerForUserID( shot->m_target_user_id );
+	if ( index < 1 || index > static_cast< int >( g_aimbot.m_players.size( ) ) )
 		return;
 
-	// not gonna bother anymore.
-	if ( !target->alive( ) )
+	Player *target = g_csgo.m_entlist->GetClientEntity< Player * >( index );
+	if ( !target || !target->IsPlayer( ) || !target->alive( ) || target->m_flSpawnTime( ) != shot->m_target_spawn_time )
 		return;
 
-	AimPlayer *data = &g_aimbot.m_players[ target->index( ) - 1 ];
-	if ( !data )
+	const CBoneCache& cache = target->m_BoneCache( );
+	if ( !cache.m_pCachedBones || cache.m_CachedBoneCount != snapshot->m_state.m_bone_count )
 		return;
 
-	// A later rebuild can invalidate the record's bones.
-	if ( !shot->m_record || !shot->m_record->m_setup )
-		return;
+	AimPlayer *data = &g_aimbot.m_players[ index - 1 ];
 
 	// we are going to alter this player.
 	// store all his og data.
@@ -145,7 +170,7 @@ void Shots::OnImpact( IGameEvent *evt ) {
 
 	// write historical matrix of the time that we shot
 	// into the games bone cache, so we can trace against it.
-	shot->m_record->cache( );
+	snapshot->m_state.restore( target );
 
 	// start position of trace is where we took the shot.
 	start = shot->m_pos;
@@ -162,6 +187,7 @@ void Shots::OnImpact( IGameEvent *evt ) {
 
 	// intersect our historical matrix with the path the shot took.
 	g_csgo.m_engine_trace->ClipRayToEntity( Ray( start, end ), CS_MASK_SHOOT | CONTENTS_HITBOX, target, &trace );
+	backup.restore( target );
 
 	// we did not hit jackshit, or someone else.
 	if ( !trace.m_entity || !trace.m_entity->IsPlayer( ) || trace.m_entity != target )
@@ -170,7 +196,7 @@ void Shots::OnImpact( IGameEvent *evt ) {
 	// we should have 100% hit this player..
 	// this is a miss due to wrong angles.
 	else if ( trace.m_entity == target ) {
-		size_t mode = shot->m_record->m_mode;
+		size_t mode = snapshot->m_mode;
 
 		// if we miss a shot on body update.
 		// we can chose to stop shooting at them.
@@ -185,9 +211,6 @@ void Shots::OnImpact( IGameEvent *evt ) {
 
 		++data->m_missed_shots;
 	}
-
-	// restore player to his original state.
-	backup.restore( target );
 }
 
 void Shots::OnHurt( IGameEvent *evt ) {
@@ -267,17 +290,17 @@ void Shots::OnHurt( IGameEvent *evt ) {
 	if ( m_impacts.empty( ) )
 		return;
 
-	ImpactRecord *impact{ nullptr };
+	const ImpactRecord *impact{ nullptr };
 
 	// iterate stored impacts.
-	for ( auto &i : m_impacts ) {
+	for ( const auto &i : m_impacts ) {
 
 		// this impact doesnt match with our current hit.
 		if ( i.m_tick != g_cl.m_local->m_nTickBase( ) )
 			continue;
 
 		// wrong player.
-		if ( i.m_shot->m_target != target )
+		if ( i.m_shot.m_target_user_id != info.m_user_id || i.m_shot.m_target_spawn_time != target->m_flSpawnTime( ) )
 			continue;
 
 		// shit fond.
@@ -291,13 +314,11 @@ void Shots::OnHurt( IGameEvent *evt ) {
 
 	// setup new data for hit track and push to hit track.
 	HitRecord hit;
-	hit.m_impact = impact;
+	hit.m_impact = *impact;
 	hit.m_group = group;
 	hit.m_damage = damage;
 
-	//g_cl.print( "hit %x time: %f lat: %f dmg: %f\n", impact->m_shot->m_record, impact->m_shot->m_time, impact->m_shot->m_lat, impact->m_shot->m_damage );
-
-	m_hits.push_front( hit );
+	m_hits.push_front( std::move( hit ) );
 
 	while ( m_hits.size( ) > 128 )
 		m_hits.pop_back( );
@@ -309,7 +330,11 @@ void Shots::OnHurt( IGameEvent *evt ) {
 	// we hit, reset missed shots counter.
 	data->m_missed_shots = 0;
 
-	size_t mode = impact->m_shot->m_record->m_mode;
+	const ShotSnapshot *snapshot = impact->m_shot.m_snapshot.get( );
+	if ( !snapshot )
+		return;
+
+	size_t mode = snapshot->m_mode;
 
 	// if we miss a shot on body update.
 	// we can chose to stop shooting at them.
@@ -323,17 +348,15 @@ void Shots::OnHurt( IGameEvent *evt ) {
 		--data->m_stand_index2;
 
 	if ( group == HITGROUP_HEAD || group == HITGROUP_RIGHTLEG || group == HITGROUP_LEFTLEG ) {
-		LagRecord *record = hit.m_impact->m_shot->m_record;
-
-		switch( record->m_mode ) {
+		switch( mode ) {
 		case Resolver::Modes::RESOLVE_STAND:
 			data->m_prefer_stand.clear( );
-			data->m_prefer_stand.push_front( record->m_eye_angles.y );
+			data->m_prefer_stand.push_front( snapshot->m_eye_yaw );
 			break;
 
 		case Resolver::Modes::RESOLVE_AIR:
 			data->m_prefer_air.clear( );
-			data->m_prefer_air.push_front( record->m_eye_angles.y );
+			data->m_prefer_air.push_front( snapshot->m_eye_yaw );
 			break;
 
 		default:

@@ -1,15 +1,23 @@
 #pragma once
 
-class ShotRecord {
+class ShotSnapshot {
 public:
-	__forceinline ShotRecord( ) : m_target{}, m_record{}, m_time{}, m_lat{}, m_damage{}, m_pos{}, m_matched{} {}
+	ShotSnapshot( const LagRecord& record, int bone_count );
 
 public:
-	Player*    m_target;
-	LagRecord* m_record;
-	float      m_time, m_lat, m_damage;
-	vec3_t     m_pos;
-	bool       m_matched;
+	BackupRecord m_state;
+	size_t       m_mode;
+	float        m_eye_yaw;
+};
+
+class ShotRecord {
+public:
+	int         m_target_user_id{};
+	float       m_target_spawn_time{};
+	std::shared_ptr< const ShotSnapshot > m_snapshot;
+	float       m_time{}, m_lat{}, m_damage{};
+	vec3_t      m_pos;
+	bool        m_matched{};
 };
 
 class VisualImpactData_t {
@@ -25,22 +33,16 @@ public:
 
 class ImpactRecord {
 public:
-	__forceinline ImpactRecord( ) : m_shot{}, m_pos{}, m_tick{} {}
-
-public:
-	ShotRecord* m_shot;
-	int         m_tick;
+	ShotRecord  m_shot;
+	int         m_tick{};
 	vec3_t      m_pos;
 };
 
 class HitRecord {
 public:
-	__forceinline HitRecord( ) : m_impact{}, m_group{ -1 }, m_damage{} {}
-
-public:
-	ImpactRecord* m_impact;
-	int           m_group;
-	float         m_damage;
+	ImpactRecord m_impact;
+	int          m_group{ -1 };
+	float        m_damage{};
 };
 
 class Shots {
@@ -57,7 +59,8 @@ private:
     };
 
 public:
-	void OnShotFire( Player* target, float damage, int bullets, LagRecord* record );
+	void reset( );
+	void OnShotFire( Player* target, float damage, int bullets, const LagRecord* record );
 	void OnImpact( IGameEvent* evt );
 	void OnHurt( IGameEvent* evt );
 

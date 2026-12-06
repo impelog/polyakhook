@@ -26,7 +26,7 @@ public:
 		m_abs_ang    = player->GetAbsAngles( );
 	}
 
-	__forceinline void restore( Player* player ) {
+	__forceinline void restore( Player* player ) const {
 
 		// restore bone data.
 		memcpy( player->m_BoneCache( ).m_pCachedBones, m_bones, sizeof( BoneArray ) * m_bone_count );
@@ -35,7 +35,7 @@ public:
 		player->m_vecMins( )   = m_mins;
 		player->m_vecMaxs( )   = m_maxs;
 		player->SetAbsAngles( m_abs_ang );
-		player->SetAbsOrigin( m_origin );
+		player->SetAbsOrigin( m_abs_origin );
 	}
 };
 
