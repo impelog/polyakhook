@@ -1,5 +1,7 @@
 #pragma once
 
+#include <optional>
+
 enum HitscanMode : int {
 	NORMAL  = 0,
 	LETHAL  = 1,
@@ -41,6 +43,7 @@ public:
 	Player*   m_player;
 	float	  m_spawn;
 	records_t m_records;
+	std::optional< LagRecord > m_extrapolated_record;
 
 	// aimbot data.
 	hitboxcan_t m_hitboxes;
@@ -69,6 +72,18 @@ public:
 	bool SetupHitboxPoints( LagRecord* record, BoneArray* bones, int index, std::vector< vec3_t >& points );
 	bool GetBestAimPosition( vec3_t& aim, float& damage, LagRecord* record );
 
+	records_t::const_iterator HistoryEnd( ) const {
+		for( auto it = m_records.cbegin( ); it != m_records.cend( ); ++it ) {
+			if( ( *it )->dormant( ) )
+				return it;
+
+			if( ( *it )->m_broke_lc )
+				return it + 1;
+		}
+
+		return m_records.cend( );
+	}
+
 public:
 	void reset( ) {
 		m_player       = nullptr;
@@ -81,6 +96,7 @@ public:
 		m_prefer_stand.clear( );
 		m_prefer_air.clear( );
 		m_records.clear( );
+		m_extrapolated_record.reset( );
 		m_hitboxes.clear( );
 	}
 };

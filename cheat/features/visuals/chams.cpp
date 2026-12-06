@@ -103,7 +103,6 @@ bool Chams::OverridePlayer( int index ) {
 }
 
 bool Chams::GenerateLerpedMatrix( int index, BoneArray* out ) {
-	LagRecord* current_record;
 	AimPlayer* data;
 
 	Player* ent = g_csgo.m_entlist->GetClientEntity< Player* >( index );
@@ -130,38 +129,37 @@ bool Chams::GenerateLerpedMatrix( int index, BoneArray* out ) {
 		max_unlag = sv_maxunlag->GetFloat( );
 	}
 
-	for( auto it = data->m_records.rbegin( ); it != data->m_records.rend( ); it++ ) {
-		current_record = it->get( );
+	const auto end = data->m_records.crend( );
+	for( auto it = std::make_reverse_iterator( data->HistoryEnd( ) ); it != end; ++it ) {
+		if( it + 1 == end )
+			break;
 
-		bool end = it + 1 == data->m_records.rend( );
+		LagRecord* current_record = it->get( );
+		LagRecord* next_record = ( it + 1 )->get( );
 
-		if( current_record->m_broke_lc )
-			return false;
-
-		if( current_record && current_record->valid( ) && ( !end && ( ( it + 1 )->get( ) ) && !( it +  1 )->get( )->valid( ) ) ) {
+		if( current_record->valid( ) && !next_record->valid( ) ) {
 			if( current_record->m_origin.dist_to( ent->GetAbsOrigin( ) ) < 1.f ) {
 				return false;
 			}
 
-			if( !( it +  1 )->get( )->m_setup )
+			if( !next_record->m_setup )
 				return false;
 
-			vec3_t next = end ? ent->GetAbsOrigin( ) : ( it + 1 )->get( )->m_origin;
-			float  time_next = end ? ent->m_flSimulationTime( ) : ( it + 1 )->get( )->m_sim_time;
+			float time_delta = next_record->m_sim_time - current_record->m_sim_time;
+			if( time_delta <= 0.f )
+				continue;
 
 			float total_latency = channel_info->GetAvgLatency( 0 ) + channel_info->GetAvgLatency( 1 );
 			total_latency = std::clamp( total_latency, 0.f, max_unlag );
 
 			float correct = total_latency + g_cl.m_lerp;
-			float time_delta = time_next - current_record->m_sim_time;
-			float add = end ? 1.f : time_delta;
-			float deadtime = current_record->m_sim_time + correct + add;
+			float deadtime = current_record->m_sim_time + correct + time_delta;
 
 			float curtime = g_csgo.m_globals->m_curtime;
 			float delta = deadtime - curtime;
 
-			float mul = 1.f / add;
-			vec3_t lerp = math::Interpolate( next, current_record->m_origin, std::clamp( delta * mul, 0.f, 1.f ) );
+			float mul = 1.f / time_delta;
+			vec3_t lerp = math::Interpolate( next_record->m_origin, current_record->m_origin, std::clamp( delta * mul, 0.f, 1.f ) );
 
 			matrix3x4_t ret[ 128 ];
 

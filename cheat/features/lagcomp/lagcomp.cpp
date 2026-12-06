@@ -60,112 +60,85 @@ bool LagRecord::setup_bones( BoneArray* out ) {
 	return true;
 }
 
-bool LagCompensation::StartPrediction( AimPlayer* data ) {
-	// we have no data to work with.
-	// this should never happen if we call this
-	if( data->m_records.empty( ) )
-		return false;
+LagRecord* LagCompensation::StartPrediction( AimPlayer* data ) {
+	if( !g_menu.main.aimbot.lagfix.get( ) )
+		return nullptr;
 
-	// meme.
-	if( data->m_player->dormant( ) )
-		return false;
+	data->m_extrapolated_record.reset( );
 
-	// compute the true amount of updated records
-	// since the last time the player entered pvs.
-	size_t size{};
+	Player* player = data->m_player;
+	if( !player || player->dormant( ) || data->m_records.size( ) < 2 )
+		return nullptr;
 
-	// iterate records.
-	for( const auto &it : data->m_records ) {
-		if( it->dormant( ) )
-			break;
+	LagRecord* newest = data->m_records.front( ).get( );
+	const LagRecord& source = *newest;
+	const LagRecord& previous = *data->m_records[ 1 ];
+	const bool has_older_record = data->m_records.size( ) > 2 && !data->m_records[ 2 ]->dormant( );
+	if( !source.m_setup || ( !source.m_broke_lc && !( has_older_record && previous.m_broke_lc ) ) )
+		return nullptr;
 
-		// increment total amount of data.
-		++size;
-	}
-
-	// get first record.
-	LagRecord* record = data->m_records[ 0 ].get( );
-	if( !record->m_setup )
-		return false;
-
-	// reset all prediction related variables.
-	// this has been a recurring problem in all my hacks lmfao.
-	// causes the prediction to stack on eachother.
-	record->predict( );
-
-	// check if lc broken.
-	if( size > 1 && ( ( record->m_origin - data->m_records[ 1 ]->m_origin ).length_sqr( ) > 4096.f 
-		|| size > 2 && ( data->m_records[ 1 ]->m_origin - data->m_records[ 2 ]->m_origin ).length_sqr( ) > 4096.f ) )
-		record->m_broke_lc = true;
-
-	// we are not breaking lagcomp at this point.
-	// return false so it can aim at all the records it once
-	// since server-sided lagcomp is still active and we can abuse that.
-	if( !record->m_broke_lc )
-		return false;
-
-	int simulation = game::TIME_TO_TICKS( record->m_sim_time );
+	int simulation = game::TIME_TO_TICKS( source.m_sim_time );
 
 	// this is too much lag to fix.
 	if( std::abs( g_cl.m_arrival_tick - simulation ) >= 128 )
-		return true;
+		return newest;
 
 	// compute the amount of lag that we will predict for, if we have one set of data, use that.
 	// if we have more data available, use the prevoius lag delta to counter weird fakelags that switch between 14 and 2.
-	int lag = ( size <= 2 ) ? game::TIME_TO_TICKS( record->m_sim_time - data->m_records[ 1 ]->m_sim_time )
-								  : game::TIME_TO_TICKS( data->m_records[ 1 ]->m_sim_time - data->m_records[ 2 ]->m_sim_time );
+	int lag = has_older_record ? game::TIME_TO_TICKS( previous.m_sim_time - data->m_records[ 2 ]->m_sim_time )
+							   : game::TIME_TO_TICKS( source.m_sim_time - previous.m_sim_time );
 
 	// clamp this just to be sure.
 	math::clamp( lag, 1, 15 );
 
 	// get the delta in ticks between the last server net update
 	// and the net update on which we created this record.
-	int updatedelta = g_cl.m_server_tick - record->m_tick;
+	int updatedelta = g_cl.m_server_tick - source.m_tick;
 
 	// if the lag delta that is remaining is less than the current netlag
 	// that means that we can shoot now and when our shot will get processed
 	// the origin will still be valid, therefore we do not have to predict.
 	if( g_cl.m_latency_ticks <= lag - updatedelta )
-		return true;
+		return newest;
 
 	// the next update will come in, wait for it.
-	int next = record->m_tick + 1;
+	int next = source.m_tick + 1;
 	if( next + lag >= g_cl.m_arrival_tick )
-		return true;
+		return newest;
 
 	float change = 0.f, dir = 0.f;
 
 	// get the direction of the current velocity.
-	if( record->m_velocity.y != 0.f || record->m_velocity.x != 0.f )
-		dir = math::rad_to_deg( std::atan2( record->m_velocity.y, record->m_velocity.x ) );
+	if( source.m_velocity.y != 0.f || source.m_velocity.x != 0.f )
+		dir = math::rad_to_deg( std::atan2( source.m_velocity.y, source.m_velocity.x ) );
 
-	// we have more than one update
-	// we can compute the direction.
-	if( size > 1 ) {
-		// get the delta time between the 2 most recent records.
-		float dt = record->m_sim_time - data->m_records[ 1 ]->m_sim_time;
+	float dt = source.m_sim_time - previous.m_sim_time;
+	float prevdir = 0.f;
+	if( previous.m_velocity.y != 0.f || previous.m_velocity.x != 0.f )
+		prevdir = math::rad_to_deg( std::atan2( previous.m_velocity.y, previous.m_velocity.x ) );
 
-		// init to 0.
-		float prevdir = 0.f;
-
-		// get the direction of the prevoius velocity.
-		if( data->m_records[ 1 ]->m_velocity.y != 0.f || data->m_records[ 1 ]->m_velocity.x != 0.f )
-			prevdir = math::rad_to_deg( std::atan2( data->m_records[ 1 ]->m_velocity.y, data->m_records[ 1 ]->m_velocity.x ) );
-
-		// compute the direction change per tick.
-		change = ( math::NormalizedAngle( dir - prevdir ) / dt ) * g_csgo.m_globals->m_interval;
-	}
+	change = ( math::NormalizedAngle( dir - prevdir ) / dt ) * g_csgo.m_globals->m_interval;
 
 	if( std::abs( change ) > 6.f )
 		change = 0.f;
 
-	// get the pointer to the players animation state.
-	CCSGOPlayerAnimState* state = data->m_player->m_PlayerAnimState( );
+	LagRecord* record = &data->m_extrapolated_record.emplace( source );
+	CCSGOPlayerAnimState* state = player->m_AnimOverlay( ) ? player->m_PlayerAnimState( ) : nullptr;
+	struct {
+		CCSGOPlayerAnimState state;
+		float                poses[ _countof( record->m_poses ) ];
+		C_AnimationLayer     layers[ _countof( record->m_layers ) ];
+		ang_t                angles;
+		int                  eflags;
+	} backup;
 
-	// backup the animation state.
-	CCSGOPlayerAnimState backup{};
-	if( state )
-		std::memcpy( &backup, state, sizeof( CCSGOPlayerAnimState ) );
+	if( state ) {
+		std::memcpy( &backup.state, state, sizeof( backup.state ) );
+		player->GetPoseParameters( backup.poses );
+		player->GetAnimLayers( backup.layers );
+		backup.angles = player->GetAbsAngles( );
+		backup.eflags = player->m_iEFlags( );
+	}
 
 	// add in the shot prediction here.
 	int shot = 0;
@@ -183,8 +156,6 @@ bool LagCompensation::StartPrediction( AimPlayer* data ) {
 				shot = game::TIME_TO_TICKS( last + wpndata->m_cycletime ) + 1;
 		}
 	}*/
-
-	int pred = 0;
 
 	// start our predicton loop.
 	while( true ) {
@@ -283,9 +254,6 @@ bool LagCompensation::StartPrediction( AimPlayer* data ) {
 			// move time forward by one.
 			record->m_pred_time += g_csgo.m_globals->m_interval;
 
-			// increment total amt of predicted ticks.
-			++pred;
-
 			// the server animates every first choked command.
 			// therefore we should do that too.
 			if( sim == 0 && state )
@@ -293,18 +261,21 @@ bool LagCompensation::StartPrediction( AimPlayer* data ) {
 		}
 	}
 
-	// restore state.
-	if( state )
-		std::memcpy( state, &backup, sizeof( CCSGOPlayerAnimState ) );
+	if( state ) {
+		std::memcpy( state, &backup.state, sizeof( backup.state ) );
+		player->SetAbsAngles( backup.angles );
+		player->SetPoseParameters( backup.poses );
+		player->SetAnimLayers( backup.layers );
+		player->m_iEFlags( ) = backup.eflags;
+	}
 
-	if( pred <= 0 )
-		return true;
-
-	// lagcomp broken, invalidate bones.
 	record->invalidate( );
+	if( !record->setup_bones( ) ) {
+		data->m_extrapolated_record.reset( );
+		return newest;
+	}
 
-	// re-setup bones for this record.
-	return record->setup_bones( );
+	return record;
 }
 
 void LagCompensation::PlayerMove( LagRecord* record ) {

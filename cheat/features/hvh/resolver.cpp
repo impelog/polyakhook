@@ -3,47 +3,28 @@
 Resolver g_resolver{};;
 
 LagRecord* Resolver::FindIdealRecord( AimPlayer* data ) {
-    LagRecord *first_valid, *current;
+	LagRecord* first_valid = nullptr;
+	const auto end = data->HistoryEnd( );
 
-	if( data->m_records.empty( ) )
-		return nullptr;
-
-    first_valid = nullptr;
-
-    // iterate records.
-	for( const auto &it : data->m_records ) {
-		if( it->dormant( ) || it->immune( ) || !it->valid( ) )
+	for( auto it = data->m_records.cbegin( ); it != end; ++it ) {
+		LagRecord* current = it->get( );
+		if( current->immune( ) || !current->valid( ) )
 			continue;
 
-        // get current record.
-        current = it.get( );
+		if( !first_valid )
+			first_valid = current;
 
-        // first record that was valid, store it for later.
-        if( !first_valid )
-            first_valid = current;
-
-        // try to find a record with a shot, lby update, walking or no anti-aim.
-		if( it->m_mode == Modes::RESOLVE_BODY || it->m_mode == Modes::RESOLVE_WALK )
-            return current;
+		if( current->m_mode == Modes::RESOLVE_BODY || current->m_mode == Modes::RESOLVE_WALK )
+			return current;
 	}
 
-	// none found above, return the first valid record if possible.
-	return ( first_valid ) ? first_valid : nullptr;
+	return first_valid;
 }
 
 LagRecord* Resolver::FindLastRecord( AimPlayer* data ) {
-    LagRecord* current;
-
-	if( data->m_records.empty( ) )
-		return nullptr;
-
-	// iterate records in reverse.
-	for( auto it = data->m_records.crbegin( ); it != data->m_records.crend( ); ++it ) {
-		current = it->get( );
-
-		// if this record is valid.
-		// we are done since we iterated in reverse.
-		if( current->valid( ) && !current->immune( ) && !current->dormant( ) )
+	for( auto it = std::make_reverse_iterator( data->HistoryEnd( ) ); it != data->m_records.crend( ); ++it ) {
+		LagRecord* current = it->get( );
+		if( !current->immune( ) && current->valid( ) )
 			return current;
 	}
 
@@ -76,7 +57,7 @@ void Resolver::MatchShot( AimPlayer* data, LagRecord* record ) {
 			record->m_shot = true;
 		
 		// more then 1 choke, cant hit pitch, apply prev pitch.
-		else if( data->m_records.size( ) >= 2 ) {
+		else if( !record->m_broke_lc && data->m_records.size( ) >= 2 ) {
 			LagRecord* previous = data->m_records[ 1 ].get( );
 
 			if( previous && !previous->dormant( ) )

@@ -47,7 +47,7 @@ void AimPlayer::UpdateAnimations( LagRecord *record ) {
 
 	// fix velocity.
 	// https://github.com/VSES/SourceEngine2007/blob/master/se2007/game/client/c_baseplayer.cpp#L659
-	if ( record->m_lag > 0 && m_records.size( ) >= 2 ) {
+	if ( !record->m_broke_lc && record->m_lag > 0 && m_records.size( ) >= 2 ) {
 		// get pointer to previous record.
 		LagRecord *previous = m_records[ 1 ].get( );
 
@@ -74,7 +74,7 @@ void AimPlayer::UpdateAnimations( LagRecord *record ) {
 
 		// we need atleast 2 updates/records
 		// to fix these issues.
-		if ( m_records.size( ) >= 2 ) {
+		if ( !record->m_broke_lc && m_records.size( ) >= 2 ) {
 			// get pointer to previous record.
 			LagRecord *previous = m_records[ 1 ].get( );
 
@@ -131,11 +131,14 @@ void AimPlayer::UpdateAnimations( LagRecord *record ) {
 
 	for( auto& cur : m_records ) {
 
-		if( size > 5 )
+		if( size > 5 || cur->dormant( ) )
 			break;
 
 		consistency += cur->m_lag;
 		++size;
+
+		if( cur->m_broke_lc )
+			break;
 	}
 
 	float scale = static_cast< float >( consistency ) / static_cast< float >( size ); 
@@ -162,7 +165,7 @@ void AimPlayer::UpdateAnimations( LagRecord *record ) {
 		state->m_frame = g_csgo.m_globals->m_frame - 1;
 
 	// update animations.
-	g_hooks.m_UpdateClientSideAnimation( m_player );
+	update_clientside_animation::update( m_player );
 
 	// store updated/animated poses and rotation in lagrecord.
 	m_player->GetPoseParameters( record->m_poses );
@@ -185,13 +188,15 @@ void AimPlayer::UpdateAnimations( LagRecord *record ) {
 }
 
 void AimPlayer::OnNetUpdate( Player *player ) {
+	m_extrapolated_record.reset( );
+
 	bool reset = ( player->m_lifeState( ) == LIFE_DEAD || !player->enemy( g_cl.m_local ) );
 	bool disable = ( !reset && !g_cl.m_processing );
 
 	// if this happens, delete all the lagrecords.
 	if ( reset ) {
 		player->m_bClientSideAnimation( ) = true;
-		g_hooks.m_UpdateClientSideAnimation( player );
+		update_clientside_animation::update( player );
 		m_records.clear( );
 		return;
 	}
@@ -199,7 +204,7 @@ void AimPlayer::OnNetUpdate( Player *player ) {
 	// just disable anim if this is the case.
 	if ( disable ) {
 		player->m_bClientSideAnimation( ) = true;
-		g_hooks.m_UpdateClientSideAnimation( player );
+		update_clientside_animation::update( player );
 		return;
 	}
 
@@ -236,6 +241,7 @@ void AimPlayer::OnNetUpdate( Player *player ) {
 
 			// mark as dormant.
 			current->m_dormant = true;
+			m_walk_record = LagRecordMove{ };
 		}
 
 		return;
@@ -255,9 +261,16 @@ void AimPlayer::OnNetUpdate( Player *player ) {
 		// mark as non dormant.
 		current->m_dormant = false;
 
+		if ( m_records.size( ) > 1 && !m_records[ 1 ]->dormant( ) ) {
+			current->m_broke_lc = ( current->m_origin - m_records[ 1 ]->m_origin ).length_sqr( ) > 4096.f;
+			if ( current->m_broke_lc )
+				m_walk_record = LagRecordMove{ };
+		}
+
 		// update animations on current record.
 		// call resolver.
 		UpdateAnimations( current );
+		current->m_pred_velocity = current->m_velocity;
 
 		// create bone matrix for this record.
 		current->setup_bones( );
@@ -284,6 +297,7 @@ void AimPlayer::OnRoundStart( Player *player ) {
 	m_prefer_stand.clear( );
 	m_prefer_air.clear( );
 	m_records.clear( );
+	m_extrapolated_record.reset( );
 	m_hitboxes.clear( );
 }
 
@@ -555,24 +569,19 @@ void Aimbot::find( ) {
 		if ( t->m_records.empty( ) )
 			continue;
 
-		// this player broke lagcomp.
-		// his bones have been resetup by our lagcomp.
-		// therfore now only the front record is valid.
-		if ( g_menu.main.aimbot.lagfix.get( ) && g_lagcomp.StartPrediction( t ) ) {
-			LagRecord *front = t->m_records.front( ).get( );
-
-			t->SetupHitboxes( front, false );
+		if ( LagRecord *lag_record = g_lagcomp.StartPrediction( t ) ) {
+			t->SetupHitboxes( lag_record, false );
 			if ( t->m_hitboxes.empty( ) )
 				continue;
 
 			// rip something went wrong..
-			if ( t->GetBestAimPosition( tmp_pos, tmp_damage, front ) && SelectTarget( front, tmp_pos, tmp_damage ) ) {
+			if ( t->GetBestAimPosition( tmp_pos, tmp_damage, lag_record ) && SelectTarget( lag_record, tmp_pos, tmp_damage ) ) {
 
 				// if we made it so far, set shit.
 				best.player = t->m_player;
 				best.pos = tmp_pos;
 				best.damage = tmp_damage;
-				best.record = front;
+				best.record = lag_record;
 				break;
 			}
 		}

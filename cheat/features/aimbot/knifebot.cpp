@@ -15,22 +15,18 @@ void Aimbot::knife( ) {
 		if( t->m_records.empty( ) )
 			continue;
 
-		// see if target broke lagcomp.
-		if( g_menu.main.aimbot.lagfix.get( ) && g_lagcomp.StartPrediction( t ) ) {
-			LagRecord* front = t->m_records.front( ).get( );
+		if( LagRecord* lag_record = g_lagcomp.StartPrediction( t ) ) {
+			lag_record->cache( );
 
-			front->cache( );
-
-			// trace with front.
 			for( const auto& a : m_knife_ang ) {
 
 				// check if we can knife.
-				if( !CanKnife( front, a, target.stab ) )
+				if( !CanKnife( lag_record, a, target.stab ) )
 					continue;
 
 				// set target data.
 				target.angle  = a;
-				target.record = front;
+				target.record = lag_record;
 				break;
 			}
 		}

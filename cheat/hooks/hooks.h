@@ -14,6 +14,16 @@ namespace interpolate_server_entities {
 	inline fn original = nullptr;
 }
 
+namespace update_clientside_animation {
+	inline bool allow = false;
+
+	void __fastcall hook(Player* player);
+	using fn = void(__fastcall*)(Player*);
+	inline fn original = nullptr;
+
+	void update( Player* player );
+}
+
 class Hooks {
 public:
 	void init( );
@@ -31,7 +41,6 @@ public:
 	using LevelInitPreEntity_t         = void( __thiscall* )( void*, const char* );
 	using IN_KeyEvent_t                = int( __thiscall* )( void*, int, int, const char* );
 	using FrameStageNotify_t           = void( __thiscall* )( void*, Stage_t );
-	using UpdateClientSideAnimation_t  = void( __thiscall* )( void* );
     using GetActiveWeapon_t            = Weapon*( __thiscall * )( void* );
 	using DoExtraBoneProcessing_t      = void( __thiscall* )( void*, int, int, int, int, int, int );
 	using BuildTransformations_t       = void( __thiscall* )( void*, int, int, int, int, int, int );
@@ -79,7 +88,6 @@ public:
 	//int                      IN_KeyEvent( int event, int key, const char* bind );
 	void                     LevelInitPreEntity( const char* map );
 	void                     FrameStageNotify( Stage_t stage );
-	void                     UpdateClientSideAnimation( );
     Weapon*                  GetActiveWeapon( );
 	bool                     InPrediction( );
 	bool                     ShouldDrawParticles( );
@@ -139,7 +147,6 @@ public:
 
 	// old player create fn.
 	DoExtraBoneProcessing_t     m_DoExtraBoneProcessing;
-	UpdateClientSideAnimation_t m_UpdateClientSideAnimation;
     GetActiveWeapon_t           m_GetActiveWeapon;
 	BuildTransformations_t      m_BuildTransformations;
 

@@ -64,7 +64,7 @@ public:
 
 	// anim stuff.
 	C_AnimationLayer m_layers[ 13 ];
-	float            m_poses[ 24 ];
+	float            m_poses[ 24 ]{};
 	vec3_t           m_anim_velocity;
 
 	// bone stuff.
@@ -72,21 +72,21 @@ public:
 	BoneArray  m_bones[ 128 ];
 
 	// lagfix stuff.
-	bool   m_broke_lc;
+	bool   m_broke_lc; // The previous network record belongs to an older segment.
 	vec3_t m_pred_origin;
 	vec3_t m_pred_velocity;
 	float  m_pred_time;
 	int    m_pred_flags;
 
 	// resolver stuff.
-	size_t m_mode;
+	size_t m_mode{};
 	bool   m_fake_walk;
 	bool   m_shot;
-	float  m_away;
+	float  m_away{};
 	float  m_anim_time;
 
 	// other stuff.
-	float  m_interp_time;
+	float  m_interp_time{};
 public:
 
 	// default ctor.
@@ -152,15 +152,6 @@ public:
 		m_anim_time = m_old_sim_time + g_csgo.m_globals->m_interval;
 	}
 
-	// function: restores 'predicted' variables to their original.
-	__forceinline void predict( ) {
-		m_broke_lc      = false;
-		m_pred_origin   = m_origin;
-		m_pred_velocity = m_velocity;
-		m_pred_time     = m_sim_time;
-		m_pred_flags    = m_flags;
-	}
-
 	// function: writes current record to bone cache.
 	__forceinline void cache( ) {
 		memcpy( m_player->m_BoneCache( ).m_pCachedBones, m_bones, sizeof( BoneArray ) * m_player->m_BoneCache( ).m_CachedBoneCount );
@@ -173,7 +164,7 @@ public:
 		m_player->SetAbsOrigin( m_pred_origin );
 	}
 
-	__forceinline bool dormant( ) {
+	__forceinline bool dormant( ) const {
 		return m_dormant;
 	}
 

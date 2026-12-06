@@ -1,18 +1,24 @@
 #include "includes.h"
 
 bool __fastcall setup_bones::hook(void* ecx, void* edx, BoneArray* bone_to_world_out, int max_bones, int bone_mask, float curtime) {
+	if (!ecx)
+		return false;
+
 	Player* player = reinterpret_cast<Player*>(reinterpret_cast<uintptr_t>(ecx) - 0x4);
 	if (!player || !player->IsPlayer() || !player->alive())
 		return original(ecx, edx, bone_to_world_out, max_bones, bone_mask, curtime);
 
 	if (allow) {
 		player->InvalidateBoneCache();
-		const bool& ret = original(ecx, edx, bone_to_world_out, max_bones, bone_mask, curtime);
-
-		return ret;
+		return original(ecx, edx, bone_to_world_out, max_bones, bone_mask, curtime);
 	}
 
-	if (bone_to_world_out && max_bones > 0 && max_bones <= 128)
+	const CBoneCache& cache = player->m_BoneCache();
+	if (player->dormant() || !cache.m_pCachedBones || cache.m_CachedBoneCount <= 0 || cache.m_CachedBoneCount > 128
+		|| !(player->m_flLastBoneSetupTime() > -FLT_MAX) || (bone_to_world_out && max_bones < cache.m_CachedBoneCount))
+		return original(ecx, edx, bone_to_world_out, max_bones, bone_mask, curtime);
+
+	if (bone_to_world_out && bone_to_world_out != cache.m_pCachedBones)
 		player->GetBones(bone_to_world_out);
 
 	return true;
@@ -65,21 +71,24 @@ void Hooks::BuildTransformations( int a2, int a3, int a4, int a5, int a6, int a7
 	*reinterpret_cast< int* >( uintptr_t( player ) + 0x291C ) = bone_jiggle;
 }
 
-void Hooks::UpdateClientSideAnimation( ) {
-
-	Player* player = ( Player* )this;
-
-	if( !player || !player->alive( ) )
-		return g_hooks.m_UpdateClientSideAnimation( this );
-
-	if( player->index( ) != g_csgo.m_engine->GetLocalPlayer( ) )
+void __fastcall update_clientside_animation::hook(Player* player) {
+	if (!player)
 		return;
 
-	if( g_cl.m_processing )
-		g_cl.SetAngles( );
-	else {
-		g_hooks.m_UpdateClientSideAnimation( this );
-	}
+	if (!player->alive())
+		return original(player);
+
+	if (!allow)
+		return;
+
+	original(player);
+}
+
+void update_clientside_animation::update( Player* player ) {
+	const bool backup_allow = allow;
+	allow = true;
+	player->UpdateClientSideAnimation( );
+	allow = backup_allow;
 }
 
 Weapon *Hooks::GetActiveWeapon( ) {
@@ -115,7 +124,6 @@ void CustomEntityListener::OnEntityCreated( Entity *ent ) {
 		        vmt->init( player );
 
 		        // hook this on every player.
-				g_hooks.m_UpdateClientSideAnimation = vmt->add< Hooks::UpdateClientSideAnimation_t >( Player::UPDATECLIENTSIDEANIMATION, util::force_cast( &Hooks::UpdateClientSideAnimation ) );
 		        g_hooks.m_DoExtraBoneProcessing = vmt->add< Hooks::DoExtraBoneProcessing_t >( Player::DOEXTRABONEPROCESSING, util::force_cast( &Hooks::DoExtraBoneProcessing ) );
 
 		        // local gets special treatment.

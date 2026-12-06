@@ -35,7 +35,7 @@ void Shots::OnShotFire( Player *target, float damage, int bullets, const LagReco
 	ShotRecord shot;
 	shot.m_target_user_id = info.m_user_id;
 	shot.m_target_spawn_time = target->m_flSpawnTime( );
-	if ( record && record->m_setup && record->m_player == target ) {
+	if ( record && record->m_setup ) {
 		constexpr int max_bones = _countof( record->m_bones );
 		const int bone_count = target->m_BoneCache( ).m_CachedBoneCount;
 		if ( bone_count > 0 && bone_count <= max_bones )

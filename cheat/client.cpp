@@ -418,8 +418,7 @@ void Client::UpdateInformation( ) {
 	if( state->m_frame == g_csgo.m_globals->m_frame )
 		state->m_frame -= 1;
 
-	// call original, bypass hook.
-	g_hooks.m_UpdateClientSideAnimation( g_cl.m_local );
+	update_clientside_animation::update( g_cl.m_local );
 
 	// get last networked poses.
 	g_cl.m_local->GetPoseParameters( g_cl.m_poses );
